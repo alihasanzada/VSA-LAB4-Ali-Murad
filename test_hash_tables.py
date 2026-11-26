@@ -77,6 +77,20 @@ class OpenAddressingTests(unittest.TestCase):
         self.assertTrue(table.insert("}"))
         self.assertEqual(table.contains("}"), (True, 1))
 
+    def test_quadratic_search_crosses_several_deleted_slots(self):
+        table = OpenAddressingHash(7, ProbeMode.QUADRATIC, fixed_capacity=True)
+        for key in ("a", "h", "o", "v"):
+            self.assertTrue(table.insert(key))
+        for key in ("a", "h", "o"):
+            self.assertTrue(table.remove(key))
+
+        self.assertEqual(table.contains("v"), (True, 4))
+        self.assertFalse(table.insert("v"))
+        self.assertTrue(table.insert("}"))
+        self.assertEqual(table.contains("}"), (True, 1))
+        self.assertEqual(table.contains("v"), (True, 4))
+        self.assertEqual(len(table), 2)
+
     def test_growth_purges_deleted_slots(self):
         for mode in ProbeMode:
             with self.subTest(mode=mode):
