@@ -44,3 +44,13 @@ blacklist.remove("192.0.2.10")
 - Üç toqquşma həlli eyni ISBN ardıcıllığı, `a = 37`, sadə qalıq və sabit `N = 10007` ilə ölçülür. Avtomatik ölçü dəyişikliyi yalnız təcrübə rejimində söndürülür.
 - Zəncirləmədə addım ISBN müqayisəsidir. Açıq ünvanlamada addım baxılan xanadır. Maksimum ölçü zəncirdəki kitabların və ya yanaşı dolu xanaların ən uzun ardıcıllığıdır. Klaster massiv kənarından keçərsə, bir klaster kimi sayılır.
 - 0,25, 0,50, 0,75 və 0,90 hədəfləri üçün element sayı ən yaxın tam ədədə yuvarlaqlaşdırılır. Nəticələrdə reallaşan yük və uğursuz əlavə sayı ayrıca göstərilir. Tapılmayan sorğular üçün cədvəldə olmayan eyni 5 000 açar istifadə edilir.
+
+Axtarış ölçmələrini cədvəl proqramında təhlil etmək üçün CSV faylı yaradın.
+
+```bash
+python benchmark.py --csv results.csv
+```
+
+`target_keys` planlaşdırılan, `inserted` isə uğurla əlavə olunan açarların sayıdır.
+`average_hit_probes` və `average_miss_probes` tapılan və tapılmayan açarlar üçün orta
+addım sayını göstərir. Kolliziya müqayisəsi terminalda çap olunur.
