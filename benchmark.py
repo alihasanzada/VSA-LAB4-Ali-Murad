@@ -1,6 +1,9 @@
 """Reproducible collision and search-probe measurements for Lab 4."""
 
+from argparse import ArgumentParser
+from csv import writer
 from dataclasses import dataclass
+from pathlib import Path
 from random import Random
 
 from hash_tables import Book, OpenAddressingHash, ProbeMode, SeparateChainingHash
@@ -102,7 +105,26 @@ def load_target(percent: int) -> int:
     return (CAPACITY * percent + 50) // 100
 
 
+def write_csv(path: Path, rows: list[tuple[str, int, Metrics]]) -> None:
+    with path.open("w", newline="", encoding="utf-8") as file:
+        output = writer(file)
+        output.writerow((
+            "target", "target_keys", "method", "inserted", "load",
+            "max_length", "average_hit_probes", "average_miss_probes", "failed",
+        ))
+        for label, count, result in rows:
+            output.writerow((
+                label, count, result.method, result.inserted, result.load,
+                result.max_length, result.average_hit_probes, result.average_miss_probes,
+                result.failed,
+            ))
+
+
 def main() -> None:
+    parser = ArgumentParser(description="Lab 4 benchmark")
+    parser.add_argument("--csv", type=Path, metavar="PATH", help="write search metrics as CSV")
+    args = parser.parse_args()
+
     max_count = load_target(LOAD_PERCENTAGES[-1])
     dataset = generate_isbns(max_count + SAMPLE_SIZE)
     keys, misses = dataset[:max_count], dataset[max_count:]
@@ -121,13 +143,19 @@ def main() -> None:
     )
     sizes = [("5000", SAMPLE_SIZE)]
     sizes.extend((f"{percent / 100:.2f}", load_target(percent)) for percent in LOAD_PERCENTAGES)
-    for label, count in sizes:
-        for result in measure(keys[:count], misses):
-            print(
-                f"{label:<8}{result.method:<20}{result.inserted:>6}{result.load:>9.4f}"
-                f"{result.max_length:>7}{result.average_hit_probes:>10.3f}"
-                f"{result.average_miss_probes:>12.3f}{result.failed:>16}"
-            )
+    rows = [
+        (label, count, result)
+        for label, count in sizes
+        for result in measure(keys[:count], misses)
+    ]
+    for label, _, result in rows:
+        print(
+            f"{label:<8}{result.method:<20}{result.inserted:>6}{result.load:>9.4f}"
+            f"{result.max_length:>7}{result.average_hit_probes:>10.3f}"
+            f"{result.average_miss_probes:>12.3f}{result.failed:>16}"
+        )
+    if args.csv is not None:
+        write_csv(args.csv, rows)
 
 
 if __name__ == "__main__":
